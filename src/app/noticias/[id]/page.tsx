@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageLayout from "@/components/PageLayout";
+import CinematicPage from "@/components/cinematic/CinematicPage";
 import NewsImage from "@/components/NewsImage";
 import FormattedContent from "@/components/FormattedContent";
 import TrackNewsView from "@/components/TrackNewsView";
@@ -73,40 +74,65 @@ export default async function NoticiaPage({ params }: { params: Promise<{ id: st
 
   if (!news) notFound();
 
+  const others = config.news.filter((n) => n.id !== news.id).slice(0, 3);
+
   return (
     <PageLayout config={config}>
-      <section
-        className="pt-32 pb-8"
-        style={{
-          background: `radial-gradient(at top center, var(--color-hero-start) 0%, var(--color-hero-end) 100%)`,
-        }}
-      >
-        <div className="container-site">
-          <Link href="/noticias" className="text-sm" style={{ color: "var(--color-primary)" }}>
-            ← Voltar para Notícias
-          </Link>
-        </div>
-      </section>
+      <CinematicPage slug="noticia">
+        <header className="mc-article-head" data-sc-act="flow">
+          <div className="mc-wrap mc-article-head__inner" data-sc-stagger="60">
+            <Link href="/noticias" className="mc-back" data-sc-in>
+              Todas as notícias
+            </Link>
+            <p className="mc-meta mc-meta--light" data-sc-in>
+              {news.category?.trim() && <span className="mc-meta__cat">{news.category}</span>}
+              <time dateTime={news.date}>{formatDate(news.date)}</time>
+              <TrackNewsView id={news.id} initialCount={getViewCount(views, "news", news.id)} />
+            </p>
+            <h1 className="mc-article-head__title" data-sc-in>
+              {news.title}
+            </h1>
+          </div>
+        </header>
 
-      <article className="container-site py-8 max-w-3xl mx-auto">
-        <span className="text-xs font-medium px-2 py-1 rounded" style={{ backgroundColor: "var(--color-accent)" }}>
-          {news.category}
-        </span>
-        <div className="flex items-center gap-3 mt-3">
-          <p className="text-sm text-gray-400">{formatDate(news.date)}</p>
-          <TrackNewsView id={news.id} initialCount={getViewCount(views, "news", news.id)} />
-        </div>
-        <h1 className="text-3xl font-bold mt-4 mb-6" style={{ color: "var(--color-primary)" }}>
-          {news.title}
-        </h1>
-        <div className="relative h-64 md:h-96 rounded-xl overflow-hidden mb-8">
-          <NewsImage item={news} alt={news.title} />
-        </div>
-        <FormattedContent
-          content={news.content}
-          className="text-[17px] leading-relaxed"
-        />
-      </article>
+        <article className="mc-paper mc-article">
+          <div className="mc-wrap">
+            <figure className="mc-article__media" data-sc-reveal="up" data-sc-reveal-at="0 0.2">
+              <div className="mc-article__media-in" data-sc-parallax="-0.6">
+                <NewsImage item={news} alt={news.title} />
+              </div>
+            </figure>
+            <div className="mc-article__body">
+              <FormattedContent content={news.content} className="mc-prose" />
+            </div>
+          </div>
+        </article>
+
+        {others.length > 0 && (
+          <section className="mc-paper mc-article-more" aria-labelledby="mais-noticias">
+            <div className="mc-wrap">
+              <h2 id="mais-noticias" className="mc-h3">
+                Mais notícias
+              </h2>
+              <div className="mc-news-grid" data-sc-stagger="50">
+                {others.map((item) => (
+                  <article key={item.id} className="mc-news-card" data-sc-in>
+                    <Link href={`/noticias/${item.id}`} className="mc-news-card__media" aria-label={item.title}>
+                      <NewsImage item={item} alt={item.title} />
+                    </Link>
+                    <p className="mc-meta">
+                      <time dateTime={item.date}>{formatDate(item.date)}</time>
+                    </p>
+                    <h3 className="mc-news-card__title">
+                      <Link href={`/noticias/${item.id}`}>{item.title}</Link>
+                    </h3>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+      </CinematicPage>
     </PageLayout>
   );
 }

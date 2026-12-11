@@ -1,68 +1,64 @@
 import PageLayout from "@/components/PageLayout";
 import SocialIcons from "@/components/SocialIcons";
 import ContactForm from "@/components/ContactForm";
+import CinematicPage from "@/components/cinematic/CinematicPage";
+import PageHero from "@/components/cinematic/PageHero";
 import { getSiteConfig } from "@/lib/site-config";
 
 export default async function ContatoPage() {
   const config = await getSiteConfig();
+  const { contact } = config;
+  const phoneDigits = contact.phone?.replace(/\D/g, "") || "";
 
   return (
     <PageLayout config={config}>
-      <section className="contato-hero">
-        <div className="container-site contato-hero-inner">
-          <p className="contato-hero-label">Canal oficial</p>
-          <h1 className="contato-hero-title">{config.contact.title}</h1>
-          <div className="contato-hero-rule" aria-hidden="true" />
-          <p className="contato-hero-desc">Contato</p>
-        </div>
-      </section>
+      <CinematicPage slug="contato">
+        <PageHero
+          id="contato-title"
+          kicker="Canal oficial"
+          title={contact.title?.trim() || "Fale comigo"}
+          lede={`Mensagens, pedidos de agenda e esclarecimentos para a equipe de ${config.site.title}.`}
+          object={<span className="mc-object-word">Fale</span>}
+        />
 
-      <section className="contato-section">
-        <div className="container-site contato-layout">
-          <aside className="contato-info" aria-label="Informações de contato">
-            <p className="contato-info-label">Informações</p>
-            <h2 className="contato-info-title">Fale conosco</h2>
-            <div className="contato-info-rule" aria-hidden="true" />
-            <p className="contato-info-message">
-              Este é o canal oficial para mensagens, pedidos de agenda e
-              esclarecimentos junto à equipe de {config.site.title}. Sua
-              mensagem será recebida com atenção e seriedade.
-            </p>
+        <section className="mc-paper mc-contact" aria-label="Contato">
+          <div className="mc-wrap mc-contact__grid">
+            <aside className="mc-contact__info" data-sc-stagger="60" aria-label="Informações de contato">
+              <dl className="mc-contact__list">
+                {contact.email && (
+                  <div data-sc-in>
+                    <dt>E-mail</dt>
+                    <dd>
+                      <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                    </dd>
+                  </div>
+                )}
+                {contact.phone && (
+                  <div data-sc-in>
+                    <dt>Telefone</dt>
+                    <dd>{phoneDigits ? <a href={`tel:+55${phoneDigits}`}>{contact.phone}</a> : contact.phone}</dd>
+                  </div>
+                )}
+                {contact.address && (
+                  <div data-sc-in>
+                    <dt>Localização</dt>
+                    <dd>{contact.address}</dd>
+                  </div>
+                )}
+              </dl>
+              <div className="mc-contact__social" data-sc-in>
+                <p className="mc-contact__label">Redes sociais</p>
+                <SocialIcons social={config.social} variant="footer" />
+              </div>
+            </aside>
 
-            <dl className="contato-details">
-              <div className="contato-detail">
-                <dt>E-mail</dt>
-                <dd>
-                  <a href={`mailto:${config.contact.email}`}>{config.contact.email}</a>
-                </dd>
-              </div>
-              <div className="contato-detail">
-                <dt>Telefone</dt>
-                <dd>{config.contact.phone}</dd>
-              </div>
-              <div className="contato-detail">
-                <dt>Localização</dt>
-                <dd>{config.contact.address}</dd>
-              </div>
-            </dl>
-
-            <div className="contato-social">
-              <p className="contato-social-label">Redes sociais</p>
-              <SocialIcons social={config.social} variant="footer" />
+            <div className="mc-contact__form" data-sc-in>
+              <h2 className="mc-h3">Envie sua mensagem</h2>
+              <ContactForm recipientEmail={contact.email} siteTitle={config.site.title} />
             </div>
-          </aside>
-
-          <div className="contato-form-panel">
-            <p className="contato-form-label">Mensagem</p>
-            <h2 className="contato-form-title">Envie sua mensagem</h2>
-            <div className="contato-form-rule" aria-hidden="true" />
-            <ContactForm
-              recipientEmail={config.contact.email}
-              siteTitle={config.site.title}
-            />
           </div>
-        </div>
-      </section>
+        </section>
+      </CinematicPage>
     </PageLayout>
   );
 }

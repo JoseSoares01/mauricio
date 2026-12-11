@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { MenuItem } from "@/lib/types";
 import {
@@ -38,6 +38,15 @@ export default function Header({ menu }: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const slidingRef = useRef(false);
+  // Depois do primeiro trecho de rolagem o menu ganha um fundo verde sólido:
+  // sobre o papel claro das páginas internas, o texto branco sumia.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 48);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
 
   const handleSobreMimClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (isMenuActive(pathname, "/sobre")) return;
@@ -59,7 +68,7 @@ export default function Header({ menu }: HeaderProps) {
   };
 
   return (
-    <header className="fixed top-[10px] left-0 right-0 z-50">
+    <header className={`site-header fixed top-[10px] left-0 right-0 z-50${scrolled ? " is-scrolled" : ""}`}>
       <nav className="container-site flex items-center justify-end pt-5 pb-3 md:py-4">
         <ul className="hidden md:flex gap-8 list-none m-0 p-0">
           {menu.map((item) => {

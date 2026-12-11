@@ -8176,3 +8176,17 @@ html.splash-lock body {
     opacity: 0.7;
   }
 }
+
+/* Menu com fundo sólido depois de rolar (todas as páginas públicas). */
+.site-header {
+  transition: background-color 220ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.site-header.is-scrolled {
+  background-color: #0a5c2c;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 10px 24px -12px rgb(2 30 14 / 0.55);
+}
+
+/* O motor scroll-craft zera a cor de <a> (:where(a) { color: inherit }), e a
+   regra dele vence o utilitário text-white do Tailwind (camada). O menu herda
+   branco do próprio cabeçalho. */
+.site-header { color: #ffffff; }

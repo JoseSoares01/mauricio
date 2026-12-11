@@ -1,9 +1,9 @@
 {
   "site": {
-    "title": "Dr. Mauricío Soares",
+    "title": "Dr. Maurício Soares",
     "subtitle": "MauMau",
-    "description": "Site oficial de Mauricío Soares",
-    "copyright": "© 2026 Dr. Mauricío Soares – TODOS OS DIREITOS RESERVADOS"
+    "description": "Site oficial do Dr. Maurício Soares",
+    "copyright": "© 2026 Dr. Maurício Soares – TODOS OS DIREITOS RESERVADOS"
   },
   "theme": {
     "primary": "#6E8B3D",
@@ -85,7 +85,7 @@
     }
   },
   "hero": {
-    "titleLine1": "CANDIDATO",
+    "titleLine1": "DR.",
     "titleLine2": "MAURÍCIO",
     "titleLine3": "SOARES"
   },
@@ -1012,7 +1012,7 @@
     "profileImage": "/uploads/hero-mauricio-original.png",
     "desktopHeroImage": "/uploads/hero-mauricio-original.png",
     "displayName": "DR. MAURÍCIO SOARES",
-    "roleLine": "CANDIDATO · DEPUTADO FEDERAL · PIAUÍ",
+    "roleLine": "PIAUÍ",
     "headlineBefore": "VENHA FAZER PARTE DO MEU",
     "headlineHighlight": "GRUPO DE APOIO",
     "headlineAfter": "NA SUA CIDADE/REGIÃO",

@@ -46,7 +46,7 @@ export function defaultWhatsappGroupConfig(images?: {
     profileImage: photo,
     desktopHeroImage: photo,
     displayName: "DR. MAURÍCIO SOARES",
-    roleLine: "PRÉ-CANDIDATO · DEPUTADO FEDERAL · PIAUÍ",
+    roleLine: "PIAUÍ",
     headlineBefore: "VENHA FAZER PARTE DO MEU",
     headlineHighlight: "GRUPO DE APOIO",
     headlineAfter: "NA SUA CIDADE.",

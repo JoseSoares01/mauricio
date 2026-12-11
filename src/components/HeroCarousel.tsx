@@ -51,7 +51,7 @@ function HomeHeroSlide({
         <div className="flex justify-center pt-4 md:justify-start md:items-center md:min-h-[calc(98vh-6rem)] md:max-w-[50%]">
           <Image
             src={heroLogo}
-            alt={`${siteTitle} - Deputado Federal`}
+            alt={siteTitle}
             width={700}
             height={400}
             className="w-full max-w-[88%] sm:max-w-[82%] md:max-w-[80%] object-contain"

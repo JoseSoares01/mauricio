@@ -401,7 +401,7 @@ export default function AdminDashboard({ config: initialConfig, token, onSave, o
                 <div className="admin-accordion-body">
                   <div className="grid md:grid-cols-3 gap-4">
                     <div>
-                      <label className="admin-label">Linha 1 (ex: CANDIDATO)</label>
+                      <label className="admin-label">Linha 1 (ex: DR.)</label>
                       <input className="admin-input" value={config.hero.titleLine1} onChange={(e) => update("hero", { ...config.hero, titleLine1: e.target.value })} />
                     </div>
                     <div>

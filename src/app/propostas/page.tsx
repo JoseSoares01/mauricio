@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import PageLayout from "@/components/PageLayout";
+import CinematicPage from "@/components/cinematic/CinematicPage";
+import PageHero from "@/components/cinematic/PageHero";
 import PropostasCatalog from "@/components/PropostasCatalog";
 import { getSiteConfig } from "@/lib/site-config";
 import { getPropostaCardTheme } from "@/lib/proposta-images";
@@ -24,22 +26,28 @@ export default async function PropostasPage() {
 
   return (
     <PageLayout config={config}>
-      <section className="propostas-hero">
-        <div className="container-site propostas-hero-inner">
-          <p className="propostas-hero-label">Compromissos</p>
-          <h1 className="propostas-hero-title">Propostas</h1>
-          <div className="propostas-hero-rule" aria-hidden="true" />
-          <p className="propostas-hero-desc">
-            Conheça as principais propostas e compromissos para transformar o Piauí.
-          </p>
-        </div>
-      </section>
-
-      <section className="propostas-grid-section">
-        <div className="container-site">
-          <PropostasCatalog items={catalogItems} />
-        </div>
-      </section>
+      <CinematicPage slug="propostas">
+        <PageHero
+          id="propostas-title"
+          kicker="Compromissos"
+          title="Propostas"
+          lede="As pautas que guiam o trabalho, com os projetos e documentos de cada uma."
+          object={
+            <span className="mc-object-doc">
+              <span className="mc-object-doc__sheet mc-object-doc__sheet--back" />
+              <span className="mc-object-doc__sheet">
+                <span className="mc-object-doc__n mc-nums">{config.propostas.length}</span>
+                <span className="mc-object-doc__lines" />
+              </span>
+            </span>
+          }
+        />
+        <section className="mc-paper mc-propostas-page" aria-label="Catálogo de propostas">
+          <div className="mc-wrap" data-sc-in>
+            <PropostasCatalog items={catalogItems} />
+          </div>
+        </section>
+      </CinematicPage>
     </PageLayout>
   );
 }

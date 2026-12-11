@@ -35,6 +35,7 @@ import {
 } from "@/lib/piaui-boundary";
 import type { ActionVisit } from "@/lib/types";
 import ActionMapPinMarker from "./ActionMapPinMarker";
+import VectorPiauiMap from "./VectorPiauiMap";
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || "";
 
@@ -167,14 +168,19 @@ export default function ActionMapCanvas({
 
   if (!MAPBOX_TOKEN) {
     return (
-      <div className="action-map-stage flex h-full min-h-[min(72vh,820px)] w-full items-center justify-center p-6">
-        <div className="max-w-md rounded-[20px] border border-dashed border-slate-300 bg-white/90 p-6 text-center shadow-sm">
-          <p className="font-semibold text-slate-800">Mapa indisponível</p>
-          <p className="mt-2 text-sm text-slate-600">
-            Configure a variável <code>NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN</code> para ativar o mapa
-            interativo do Piauí.
-          </p>
-        </div>
+      <div className="action-map-stage relative h-full min-h-[min(72vh,820px)] w-full overflow-hidden">
+        <VectorPiauiMap
+          visits={visits}
+          selectedVisitId={selectedVisitId}
+          journeyActive={journeyActive}
+          journeyIndex={journeyIndex}
+          chronologyVisits={chronologyVisits}
+          onSelect={(visit) => {
+            onPopupVisit(visit);
+            onSelectVisit(visit);
+          }}
+          onBackground={onMapBackgroundClick}
+        />
       </div>
     );
   }

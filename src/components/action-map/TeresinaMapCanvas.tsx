@@ -212,20 +212,13 @@ export default function TeresinaMapCanvas({
   const renderSvgFallback = (isError = false) => {
     return (
       <div className="relative h-full w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50/60 shadow-inner">
-        {/* Aviso instrutivo sobre o Token do Mapbox */}
-        <div className="absolute left-4 top-4 z-20 flex max-w-sm gap-2.5 rounded-xl border border-blue-100 bg-white/95 p-3 shadow-md backdrop-blur">
-          <Info className="h-5 w-5 shrink-0 text-blue-500" />
-          <div className="text-xs text-slate-600">
-            <p className="font-bold text-slate-800">
-              {isError ? "Modo de Segurança (Mapa Vetorial)" : "Modo Local (Mapa Vetorial)"}
-            </p>
-            <p className="mt-0.5">
-              {isError 
-                ? "Erro ao inicializar o mapa Mapbox GL. Exibindo mapa vetorial alternativo."
-                : "Configure a variável NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN para habilitar o mapa de satélite/ruas completo."}
-            </p>
+        {/* Sem aviso técnico para o visitante: o mapa vetorial é uma versão completa. */}
+        {isError && (
+          <div className="absolute left-4 top-4 z-20 flex max-w-sm gap-2.5 rounded-xl border border-slate-200 bg-white/95 p-3 shadow-md">
+            <Info className="h-5 w-5 shrink-0 text-slate-500" />
+            <p className="text-xs text-slate-600">Mostrando a versão simplificada do mapa.</p>
           </div>
-        </div>
+        )}
 
         {/* SVG Arte de Teresina - Rios Parnaíba e Poti */}
         <div className="absolute inset-0 z-0 select-none">

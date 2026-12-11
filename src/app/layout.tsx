@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins, Red_Hat_Display, Roboto } from "next/font/google";
+import { Montserrat, Poppins, Red_Hat_Display, Roboto } from "next/font/google";
 import "./globals.css";
 import { getSiteConfig } from "@/lib/site-config";
 import { getFaviconMetadata } from "@/lib/favicon";
@@ -17,6 +17,12 @@ const redHatDisplay = Red_Hat_Display({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-red-hat",
+  display: "swap",
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  variable: "--font-montserrat",
   display: "swap",
 });
 
@@ -97,7 +103,7 @@ export default async function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${poppins.variable} ${redHatDisplay.variable} ${roboto.variable}`}
+      className={`${poppins.variable} ${redHatDisplay.variable} ${roboto.variable} ${montserrat.variable}`}
     >
       <head>
         <style dangerouslySetInnerHTML={{ __html: `:root { ${themeVars} }` }} />
