@@ -9,3 +9,6 @@ next-env.d.ts
 
 # scroll-craft: verificação local (prints e playwright)
 scrollcraft/lab/
+
+# leads em desenvolvimento (dados pessoais)
+.data/

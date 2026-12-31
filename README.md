@@ -57,6 +57,16 @@ Na Vercel o disco é somente leitura. Para o botão **Salvar** do admin funciona
 
 Sem o Blob, o admin funciona em `localhost`, mas dá erro ao salvar no site publicado.
 
+## Leads do grupo (armazenamento privado)
+
+Os cadastros de `/grupo` têm dados pessoais e ficam em um Blob **privado**, separado do Blob de imagens:
+
+1. Na Vercel, abra o projeto → **Storage** → **Create** → **Blob** e escolha o acesso **Private**
+2. Conecte ao projeto só em **Production**, com o prefixo `LEADS_BLOB`, e marque a opção de adicionar o token de leitura e gravação
+3. Confira se a variável `LEADS_BLOB_READ_WRITE_TOKEN` foi criada e faça um novo deploy
+
+Sem essa variável, o site publicado não grava leads (nunca usa um armazenamento público no lugar). Em `localhost`, eles ficam em `.data/`, fora do Git.
+
 ## Feed real do Instagram
 
 Por padrão a grade usa fotos manuais do admin. Para mostrar as **publicações reais** da conta:
