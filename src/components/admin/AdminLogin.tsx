@@ -27,7 +27,8 @@ export default function AdminLogin({ onLogin }: AdminLoginProps) {
       const { token } = await res.json();
       onLogin(token);
     } else {
-      setError("Senha incorreta");
+      const data = await res.json().catch(() => ({}));
+      setError(data.error || "Não foi possível entrar");
     }
     setLoading(false);
   };
@@ -60,10 +61,6 @@ export default function AdminLogin({ onLogin }: AdminLoginProps) {
             {loading ? "Entrando..." : "Entrar"}
           </button>
         </form>
-
-        <p className="text-xs text-slate-400 text-center mt-6">
-          Senha padrão: mauricio2026
-        </p>
       </div>
     </div>
   );

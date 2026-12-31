@@ -60,16 +60,15 @@ async function readFromGitHub(): Promise<SiteConfig | null> {
   }
 }
 
-const DEFAULT_ADMIN_PASSWORD = "mauricio2026";
-
 const DEFAULT_ABOUT = (defaultConfig as unknown as SiteConfig).about;
 
-function applyConfigNormalization(config: SiteConfig): SiteConfig {
+function applyConfigNormalization(stored: SiteConfig): SiteConfig {
+  // Configs antigas guardavam a senha do admin aqui; nunca a devolver nem regravar.
+  const config = { ...stored } as SiteConfig & { admin?: unknown };
+  delete config.admin;
+
   return {
     ...config,
-    admin: {
-      password: config.admin?.password || DEFAULT_ADMIN_PASSWORD,
-    },
     videos: normalizeVideos(config.videos),
     news: config.news.map((item) => ({
       ...item,
@@ -114,7 +113,7 @@ async function loadSiteConfigFromStorage(): Promise<SiteConfig> {
 
 const getCachedNormalizedSiteConfig = unstable_cache(
   async () => applyConfigNormalization(await loadSiteConfigFromStorage()),
-  ["site-config-v1"],
+  ["site-config-v2"],
   {
     revalidate: SITE_CONFIG_REVALIDATE_SECONDS,
     tags: [SITE_CONFIG_CACHE_TAG],

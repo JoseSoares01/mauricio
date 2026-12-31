@@ -23,6 +23,9 @@ export default function AdminPage() {
     if (res.ok) {
       const data = await res.json();
       setConfig(data);
+    } else if (res.status === 401) {
+      localStorage.removeItem("admin-token");
+      setToken(null);
     }
   }, [token]);
 

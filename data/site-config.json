@@ -1004,9 +1004,6 @@
       }
     ]
   },
-  "admin": {
-    "password": "candidato@230595"
-  },
   "whatsappGroup": {
     "enabled": true,
     "profileImage": "/uploads/hero-mauricio-original.png",

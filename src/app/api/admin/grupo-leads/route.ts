@@ -1,16 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rejectUnlessAdmin } from "@/lib/admin-auth";
 import { getGrupoLeads } from "@/lib/grupo-leads";
 
 export const dynamic = "force-dynamic";
 
-function checkAuth(request: NextRequest): boolean {
-  return !!request.headers.get("x-admin-token");
-}
-
 export async function GET(request: NextRequest) {
-  if (!checkAuth(request)) {
-    return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
-  }
+  const denied = rejectUnlessAdmin(request);
+  if (denied) return denied;
 
   const leads = await getGrupoLeads();
   const sorted = [...leads].sort(

@@ -1,23 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rejectUnlessAdmin } from "@/lib/admin-auth";
 import { getSiteConfig, saveSiteConfig } from "@/lib/site-config";
 
 export const dynamic = "force-dynamic";
 
-function checkAuth(request: NextRequest): boolean {
-  const token = request.headers.get("x-admin-token");
-  return !!token;
-}
-
 export async function GET() {
-  const config = await getSiteConfig();
-  const { admin, ...publicConfig } = config;
-  return NextResponse.json(publicConfig);
+  return NextResponse.json(await getSiteConfig());
 }
 
 export async function PUT(request: NextRequest) {
-  if (!checkAuth(request)) {
-    return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
-  }
+  const denied = rejectUnlessAdmin(request);
+  if (denied) return denied;
   try {
     const body = await request.json();
     await saveSiteConfig(body);
