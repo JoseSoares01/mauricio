@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Plus, RefreshCw, Trash2, Download } from "lucide-react";
 import type { WhatsappGroupConfig, WhatsappGroupCity } from "@/lib/whatsapp-group";
-import type { GrupoLead } from "@/lib/grupo-leads";
+import type { GrupoLead, LegacyLeadsStatus } from "@/lib/grupo-leads";
 import ImageUploader from "./ImageUploader";
 
 interface WhatsappGroupAdminProps {
@@ -64,6 +64,8 @@ export default function WhatsappGroupAdmin({
   const [leads, setLeads] = useState<GrupoLead[]>([]);
   const [leadsTotal, setLeadsTotal] = useState(0);
   const [loadingLeads, setLoadingLeads] = useState(false);
+  const [leadsError, setLeadsError] = useState("");
+  const [legacyFile, setLegacyFile] = useState<LegacyLeadsStatus>("absent");
 
   const update = (patch: Partial<WhatsappGroupConfig>) => {
     onChange({ ...value, ...patch });
@@ -77,17 +79,25 @@ export default function WhatsappGroupAdmin({
 
   const loadLeads = useCallback(async () => {
     setLoadingLeads(true);
+    setLeadsError("");
     try {
       const res = await fetch("/api/admin/grupo-leads", {
         headers: { "x-admin-token": token },
         cache: "no-store",
       });
-      if (!res.ok) throw new Error("Falha ao carregar leads");
-      const data = (await res.json()) as { leads: GrupoLead[]; total: number };
+      const data = (await res.json().catch(() => ({}))) as {
+        leads?: GrupoLead[];
+        total?: number;
+        legacyFile?: LegacyLeadsStatus;
+        error?: string;
+      };
+      if (!res.ok) throw new Error(data.error || "Falha ao carregar leads");
       setLeads(data.leads || []);
       setLeadsTotal(data.total || 0);
+      setLegacyFile(data.legacyFile || "absent");
     } catch (error) {
       console.error(error);
+      setLeadsError(error instanceof Error ? error.message : "Falha ao carregar leads");
     } finally {
       setLoadingLeads(false);
     }
@@ -103,8 +113,8 @@ export default function WhatsappGroupAdmin({
         <h2 className="text-xl font-bold mb-2">Grupo WhatsApp</h2>
         <p className="text-sm text-gray-500 mb-6">
           Página pública em <code>/grupo</code>. Coleta nome, WhatsApp e cidade e
-          redireciona para o link do grupo. Os leads ficam em{" "}
-          <code>data/grupo-leads.json</code>.
+          redireciona para o link do grupo. Os leads ficam em armazenamento privado e
+          só aparecem aqui no painel.
         </p>
 
         <label className="flex items-center gap-2 mb-6 text-sm font-medium">
@@ -306,8 +316,7 @@ export default function WhatsappGroupAdmin({
           <div>
             <h3 className="font-semibold text-gray-800">Leads salvos</h3>
             <p className="text-sm text-gray-500">
-              {leadsTotal} cadastro{leadsTotal === 1 ? "" : "s"} em{" "}
-              <code>data/grupo-leads.json</code>
+              {leadsTotal} cadastro{leadsTotal === 1 ? "" : "s"}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -332,8 +341,26 @@ export default function WhatsappGroupAdmin({
           </div>
         </div>
 
+        {leadsError && (
+          <p role="alert" className="text-sm text-red-600 mb-4">
+            {leadsError}
+          </p>
+        )}
+        {legacyFile === "copied" && (
+          <p className="text-sm text-amber-700 mb-4">
+            Os cadastros antigos já foram copiados para o armazenamento privado, mas o arquivo{" "}
+            <code>data/grupo-leads.json</code> ainda existe no repositório e pode ser apagado.
+          </p>
+        )}
+        {legacyFile === "error" && (
+          <p className="text-sm text-red-600 mb-4">
+            Não foi possível ler o arquivo antigo de leads. A lista pode estar incompleta; não
+            apague o arquivo ainda.
+          </p>
+        )}
+
         {leads.length === 0 ? (
-          <p className="text-sm text-gray-500">Nenhum lead ainda.</p>
+          !leadsError && <p className="text-sm text-gray-500">Nenhum lead ainda.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

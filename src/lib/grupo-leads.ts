@@ -1,9 +1,8 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { unstable_noStore as noStore } from "next/cache";
-import { put, list } from "@vercel/blob";
-import { blobAuth, isBlobEnabled } from "./blob-storage";
-import { isGithubStorageEnabled, readTextFileFromGitHub, writeFileToGitHub } from "./github-storage";
+import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
+import { isGithubStorageEnabled, readTextFileFromGitHub } from "./github-storage";
 
 export type GrupoLead = {
   id: string;
@@ -13,12 +12,45 @@ export type GrupoLead = {
   createdAt: string;
 };
 
-const LEADS_PATH = path.join(process.cwd(), "data", "grupo-leads.json");
-const BLOB_PATHNAME = "mauricio/grupo-leads.json";
-const GITHUB_PATH = "data/grupo-leads.json";
+/** Situação do arquivo antigo, que ficava no repositório público. */
+export type LegacyLeadsStatus = "absent" | "copied" | "error";
 
-function normalizeLeads(data: unknown): GrupoLead[] {
-  if (!Array.isArray(data)) return [];
+type StoredLeads = { leads: GrupoLead[]; etag: string | null };
+
+const BLOB_PATHNAME = "grupo-leads.json";
+/** Só para desenvolvimento; a pasta está no .gitignore. */
+const LOCAL_PATH = path.join(process.cwd(), ".data", "grupo-leads.json");
+/** Arquivo público antigo: apenas leitura, nunca mais gravado. */
+const LEGACY_PATH = "data/grupo-leads.json";
+const MAX_WRITE_ATTEMPTS = 8;
+
+export class LeadsStorageNotConfiguredError extends Error {
+  constructor() {
+    super("Armazenamento privado de leads não configurado na Vercel.");
+    this.name = "LeadsStorageNotConfiguredError";
+  }
+}
+
+/**
+ * Credencial do Blob PRIVADO de leads. É separada da BLOB_READ_WRITE_TOKEN,
+ * que pertence ao Blob público de imagens. Null fora da Vercel (usa o disco).
+ */
+function privateBlobAuth(): { token: string } | { storeId: string } | null {
+  const token = process.env.LEADS_BLOB_READ_WRITE_TOKEN || process.env.LEADS_READ_WRITE_TOKEN;
+  if (token) return { token };
+
+  const storeId = process.env.LEADS_BLOB_STORE_ID || process.env.LEADS_STORE_ID;
+  if (storeId) return { storeId };
+
+  // Falha fechada: em produção nunca cair para um armazenamento público.
+  if (process.env.VERCEL === "1") throw new LeadsStorageNotConfiguredError();
+  return null;
+}
+
+function parseLeads(raw: string): GrupoLead[] {
+  const data: unknown = JSON.parse(raw);
+  // Lançar em vez de devolver [] evita sobrescrever um arquivo que não entendemos.
+  if (!Array.isArray(data)) throw new Error("Arquivo de leads em formato inesperado.");
   return data
     .filter((item): item is GrupoLead => !!item && typeof item === "object")
     .map((item) => ({
@@ -31,84 +63,105 @@ function normalizeLeads(data: unknown): GrupoLead[] {
     .filter((item) => item.id && item.name && item.phone && item.city);
 }
 
-async function readFromBlob(): Promise<GrupoLead[] | null> {
-  if (!isBlobEnabled()) return null;
-
+async function readFileIfExists(filePath: string): Promise<string | null> {
   try {
-    const { blobs } = await list({ prefix: "mauricio/", ...blobAuth() });
-    const blob = blobs.find((item) => item.pathname === BLOB_PATHNAME);
-    if (!blob) return null;
-
-    const response = await fetch(`${blob.url}?v=${blob.uploadedAt}`, { cache: "no-store" });
-    if (!response.ok) return null;
-
-    return normalizeLeads(await response.json());
+    return await fs.readFile(filePath, "utf-8");
   } catch (error) {
-    console.error("Falha ao ler leads do Blob:", error);
-    return null;
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
   }
 }
 
-async function readFromGitHub(): Promise<GrupoLead[] | null> {
-  if (!isGithubStorageEnabled()) return null;
-  try {
-    const raw = await readTextFileFromGitHub(GITHUB_PATH);
-    if (!raw) return null;
-    return normalizeLeads(JSON.parse(raw));
-  } catch (error) {
-    console.error("Falha ao ler leads do GitHub:", error);
-    return null;
+async function readStoredLeads(): Promise<StoredLeads> {
+  const auth = privateBlobAuth();
+  if (!auth) {
+    const raw = await readFileIfExists(LOCAL_PATH);
+    return { leads: raw ? parseLeads(raw) : [], etag: null };
   }
+
+  const result = await get(BLOB_PATHNAME, { access: "private", useCache: false, ...auth });
+  if (!result) return { leads: [], etag: null };
+  if (result.statusCode !== 200) throw new Error("Resposta inesperada ao ler os leads.");
+  return {
+    leads: parseLeads(await new Response(result.stream).text()),
+    // Compressão no caminho pode marcar o ETag como fraco (W/), que o ifMatch não aceita.
+    etag: result.blob.etag.replace(/^W\//, ""),
+  };
 }
 
-async function readFromDisk(): Promise<GrupoLead[]> {
-  try {
-    const raw = await fs.readFile(LEADS_PATH, "utf-8");
-    return normalizeLeads(JSON.parse(raw));
-  } catch {
-    return [];
-  }
-}
-
-async function writeLeads(leads: GrupoLead[]): Promise<void> {
+async function writeStoredLeads(leads: GrupoLead[], etag: string | null): Promise<void> {
   const content = `${JSON.stringify(leads, null, 2)}\n`;
-
-  if (isGithubStorageEnabled()) {
-    await writeFileToGitHub({
-      filePath: GITHUB_PATH,
-      content,
-      message: "Atualiza leads do grupo WhatsApp",
-    });
+  const auth = privateBlobAuth();
+  if (!auth) {
+    await fs.mkdir(path.dirname(LOCAL_PATH), { recursive: true });
+    await fs.writeFile(LOCAL_PATH, content, "utf-8");
     return;
   }
 
-  if (isBlobEnabled()) {
-    await put(BLOB_PATHNAME, content, {
-      access: "public",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json",
-      cacheControlMaxAge: 60,
-      ...blobAuth(),
-    });
-    return;
-  }
-
-  await fs.writeFile(LEADS_PATH, content, "utf-8");
+  await put(BLOB_PATHNAME, content, {
+    access: "private",
+    addRandomSuffix: false,
+    contentType: "application/json",
+    // Só grava se ninguém mudou o arquivo desde a leitura (ou se ele ainda não existe).
+    ...(etag ? { allowOverwrite: true, ifMatch: etag } : { allowOverwrite: false }),
+    ...auth,
+  });
 }
 
-export async function getGrupoLeads(): Promise<GrupoLead[]> {
+/** Acrescenta os leads que faltam, relendo o arquivo se outra gravação chegar antes. */
+async function addLeads(incoming: GrupoLead[]): Promise<GrupoLead[]> {
+  for (let attempt = 1; ; attempt++) {
+    const { leads, etag } = await readStoredLeads();
+    const known = new Set(leads.map((lead) => lead.id));
+    const missing = incoming.filter((lead) => !known.has(lead.id));
+    if (missing.length === 0) return leads;
+
+    const next = [...leads, ...missing];
+    try {
+      await writeStoredLeads(next, etag);
+      return next;
+    } catch (error) {
+      const conflict =
+        error instanceof BlobPreconditionFailedError ||
+        // Na criação, o conflito é outro cadastro ter criado o arquivo primeiro.
+        (!etag && (await readStoredLeads()).etag !== null);
+      if (!conflict || attempt >= MAX_WRITE_ATTEMPTS) throw error;
+      await new Promise((resolve) => setTimeout(resolve, Math.random() * 100 * attempt));
+    }
+  }
+}
+
+async function readLegacyLeads(): Promise<GrupoLead[] | null> {
+  const raw = isGithubStorageEnabled()
+    ? await readTextFileFromGitHub(LEGACY_PATH)
+    : await readFileIfExists(path.join(process.cwd(), LEGACY_PATH));
+  return raw ? parseLeads(raw) : null;
+}
+
+/**
+ * Leads para o painel. Enquanto o arquivo público antigo existir, copia dele
+ * o que ainda faltar no armazenamento privado.
+ */
+export async function getGrupoLeads(): Promise<{
+  leads: GrupoLead[];
+  legacyFile: LegacyLeadsStatus;
+}> {
   noStore();
-  const fromGitHub = await readFromGitHub();
-  if (fromGitHub) return fromGitHub;
-  const fromBlob = await readFromBlob();
-  if (fromBlob) return fromBlob;
-  return readFromDisk();
+  let legacy: GrupoLead[] | null;
+  try {
+    legacy = await readLegacyLeads();
+  } catch (error) {
+    console.error("Falha ao ler o arquivo antigo de leads:", error);
+    return { leads: (await readStoredLeads()).leads, legacyFile: "error" };
+  }
+
+  return {
+    leads: await addLeads(legacy ?? []),
+    legacyFile: legacy ? "copied" : "absent",
+  };
 }
 
-export async function appendGrupoLead(lead: GrupoLead): Promise<GrupoLead[]> {
-  const leads = await getGrupoLeads();
-  const next = [...leads, lead];
-  await writeLeads(next);
-  return next;
+export async function appendGrupoLead(lead: GrupoLead): Promise<void> {
+  noStore();
+  await addLeads([lead]);
 }
