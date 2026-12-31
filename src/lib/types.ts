@@ -298,7 +298,4 @@ export interface SiteConfig {
   whatsappGroup?: WhatsappGroupConfig;
   /** Fotos do carrossel da Home — editáveis na aba Imagens */
   homeCarousel?: HomeCarouselSlide[];
-  admin: {
-    password: string;
-  };
 }

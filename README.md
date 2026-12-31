@@ -11,7 +11,7 @@ npm run dev
 
 - **Site público:** http://localhost:3000
 - **Painel Admin:** http://localhost:3000/admin
-- **Senha padrão:** `mauricio2026`
+- **Senha:** copie `.env.example` para `.env.local` e defina `ADMIN_PASSWORD` e `ADMIN_SESSION_SECRET`. Na Vercel, crie as mesmas variáveis em Settings → Environment Variables.
 
 ## Páginas
 

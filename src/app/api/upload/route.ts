@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rejectUnlessAdmin } from "@/lib/admin-auth";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import { put } from "@vercel/blob";
@@ -8,10 +9,8 @@ import { getGitHubRawUrl, isGithubStorageEnabled, writeFileToGitHub } from "@/li
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
-  const token = request.headers.get("x-admin-token");
-  if (!token) {
-    return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
-  }
+  const denied = rejectUnlessAdmin(request);
+  if (denied) return denied;
 
   try {
     const formData = await request.formData();

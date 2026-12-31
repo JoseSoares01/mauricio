@@ -1,7 +1,5 @@
-import { createHash } from "crypto";
-
 const SITE_URL = "https://mauricio-nine.vercel.app";
-const ADMIN_PASSWORD = "mauricio2026";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
 const PL_CONTENT = `## **O Partido Liberal (PL) no Piauí realizou, na manhã desta sexta-feira (22), a apresentação dos nomes dos pré-candidatos para as eleições deste ano.**
 
@@ -154,6 +152,8 @@ async function main() {
     return;
   }
 
+  if (!ADMIN_PASSWORD) throw new Error("Defina ADMIN_PASSWORD para publicar.");
+
   const authRes = await fetch(`${SITE_URL}/api/auth`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -183,7 +183,6 @@ async function main() {
   for (const item of verified.news) {
     console.log(`- ${item.id}: ${item.title}`);
   }
-  console.log("Token hash prefix:", createHash("sha256").update(ADMIN_PASSWORD + "mauricio-salt").digest("hex").slice(0, 8));
 }
 
 main().catch((error) => {

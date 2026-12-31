@@ -1,34 +1,40 @@
 import type { Metadata } from "next";
-import { Montserrat, Poppins, Red_Hat_Display, Roboto } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { getSiteConfig } from "@/lib/site-config";
 import { getFaviconMetadata } from "@/lib/favicon";
 import { getAbsoluteUrl, getSiteUrl } from "@/lib/site-url";
 import SplashIntro from "@/components/SplashIntro";
 
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Fontes no projeto: a build não depende do Google Fonts.
+const poppins = localFont({
+  src: [
+    { path: "../fonts/poppins-latin-400-normal.woff2", weight: "400" },
+    { path: "../fonts/poppins-latin-500-normal.woff2", weight: "500" },
+    { path: "../fonts/poppins-latin-600-normal.woff2", weight: "600" },
+    { path: "../fonts/poppins-latin-700-normal.woff2", weight: "700" },
+  ],
   variable: "--font-poppins",
   display: "swap",
 });
 
-const redHatDisplay = Red_Hat_Display({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const redHatDisplay = localFont({
+  src: "../fonts/red-hat-display-latin-wght-normal.woff2",
+  weight: "300 900",
   variable: "--font-red-hat",
   display: "swap",
 });
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
+const montserrat = localFont({
+  src: "../fonts/montserrat-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-montserrat",
   display: "swap",
 });
 
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const roboto = localFont({
+  src: "../fonts/roboto-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-roboto",
   display: "swap",
 });

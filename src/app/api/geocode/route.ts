@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rejectUnlessAdmin } from "@/lib/admin-auth";
 import { PIAUI_BOUNDS } from "@/lib/action-map";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  const adminToken = request.headers.get("x-admin-token");
-  if (!adminToken) {
-    return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
-  }
+  const denied = rejectUnlessAdmin(request);
+  if (denied) return denied;
 
   const city = request.nextUrl.searchParams.get("city")?.trim();
   if (!city) {

@@ -749,8 +749,7 @@ export default function AdminDashboard({ config: initialConfig, token, onSave, o
               </div>
               <div>
                 <label className="admin-label">Senha do Admin</label>
-                <input type="password" className="admin-input max-w-sm" value={config.admin.password} onChange={(e) => update("admin", { password: e.target.value })} />
-                <p className="text-xs text-slate-500 mt-1">Altere a senha de acesso ao painel admin</p>
+                <p className="text-sm text-slate-600">A senha é definida na variável de ambiente <code>ADMIN_PASSWORD</code> do servidor. Trocá-la encerra as sessões abertas.</p>
               </div>
               <div className="mt-8 p-4 rounded-2xl admin-glass-panel">
                 <h3 className="font-semibold mb-2 text-slate-800">Como editar o site</h3>
